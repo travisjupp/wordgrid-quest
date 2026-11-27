@@ -19,34 +19,14 @@ describe(style.wrap('bolditalic', 'LoadItem Logic Flow\n'), () => {
   beforeEach(() => {
     jest.useFakeTimers();
     global.console = nodeConsole; // Less noise
-    // prettier-ignore
-    const TEST_BEFORE = [
-      '\n',
-      style.color(255, 0, 255),
-      '▷ ',
-      style.reset,
-      style.color(39),
-      expect.getState().currentTestName,
-      style.reset,
-      '\n',
-    ].join('');
-
-    process.stdout.write(TEST_BEFORE);
+    process.stdout.write(style.testStylesBefore(expect));
   });
 
   afterEach(() => {
     // Clear timers and switch back to real time to prevent leakages
     jest.runOnlyPendingTimers();
     jest.useRealTimers();
-    const TEST_AFTER = [
-      '\n',
-      style.color(99),
-      style.hr.double,
-      style.reset,
-      '\n',
-    ].join('');
-
-    process.stdout.write(TEST_AFTER);
+    process.stdout.write(style.testStylesAfter());
   });
 
   it('Should render and provide the theme context automatically', () => {
@@ -163,34 +143,14 @@ describe(style.wrap('bolditalic', 'LoadItem Layout Registry\n'), () => {
   beforeEach(() => {
     jest.useFakeTimers();
     global.console = nodeConsole; // Less noise
-    // prettier-ignore
-    const TEST_BEFORE = [
-      '\n',
-      style.color(255, 0, 255),
-      '▷ ',
-      style.reset,
-      style.color(39),
-      expect.getState().currentTestName,
-      style.reset,
-      '\n',
-    ].join('');
-
-    process.stdout.write(TEST_BEFORE);
+    process.stdout.write(style.testStylesBefore(expect));
   });
 
   afterEach(() => {
     // Clear timers and switch back to real time to prevent leakages
     jest.runOnlyPendingTimers();
     jest.useRealTimers();
-    const TEST_AFTER = [
-      '\n',
-      style.color(99),
-      style.hr.double,
-      style.reset,
-      '\n',
-    ].join('');
-
-    process.stdout.write(TEST_AFTER);
+    process.stdout.write(style.testStylesAfter());
   });
 
   it('Should hydrate the offsets registry via onLayout orchestration', async () => {

@@ -123,6 +123,29 @@ const style = {
   bgColor(r,g,b) {
     return g === undefined ? `\x1b[48;5;${r}m` : `\x1b[48;2;${r};${g};${b}m`;
   },
+  testStylesBefore: (jestExpect) => { /* <hr>, test-name etc printed before each test */
+    const TEST_BEFORE = [
+      '\n',
+      style.color(255, 0, 255),
+      '▷ ',
+      style.reset,
+      style.color(39),
+      jestExpect?.getState().currentTestName ?? "Test name not provided..",
+      style.reset,
+      '\n',
+    ].join('');
+    return TEST_BEFORE;
+  },
+  testStylesAfter: () => { /* <hr>, test-name etc printed after each test */
+    const TEST_AFTER = [
+      '\n',
+      style.color(99),
+      style.hr.double,
+      style.reset,
+      '\n',
+    ].join('');
+    return TEST_AFTER;
+    },
   test: () => {
     console.log(
       style.color(255,0,255)+'Styled with Custom RGB Color'+style.reset+

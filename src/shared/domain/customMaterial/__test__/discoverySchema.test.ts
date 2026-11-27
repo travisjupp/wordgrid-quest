@@ -13,31 +13,11 @@ describe(style.wrap('bolditalic', 'Discovery Term Object\n'), () => {
   beforeEach(() => {
     jest.useFakeTimers();
     global.console = nodeConsole; // Less noise
-    // prettier-ignore
-    const TEST_BEFORE = [
-      '\n',
-      style.color(255, 0, 255),
-      '▷ ',
-      style.reset,
-      style.color(39),
-      expect.getState().currentTestName,
-      style.reset,
-      '\n',
-    ].join('');
-
-    process.stdout.write(TEST_BEFORE);
+    process.stdout.write(style.testStylesBefore(expect));
   });
 
   afterEach(() => {
-    const TEST_AFTER = [
-      '\n',
-      style.color(99),
-      style.hr.double,
-      style.reset,
-      '\n',
-    ].join('');
-
-    process.stdout.write(TEST_AFTER);
+    process.stdout.write(style.testStylesAfter());
   });
 
   it('Should FAIL Zod validation if Discovery Term (dt) is missing', () => {
