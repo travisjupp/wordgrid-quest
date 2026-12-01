@@ -45,9 +45,9 @@ if (useEmulatorEnv) {
 
       const activeEmulators = await res.json();
       console.log(
-        `\n${style.wrap('black', 'greenbg', 'bold', '>> USING FIREBASE EMULATORS')}`+
-        '\n>> Active Emulators: '+
-        `${style.wrap('blue', 'bolditalic', Object.keys(activeEmulators))}`
+        `\n${style.wrap('black', 'greenbg', 'bold', '>> USING FIREBASE EMULATORS')}` +
+          `\n>> Active Emulators: ` +
+          `${style.wrap('blue', 'bolditalic', Object.keys(activeEmulators))}`,
       );
 
       // Emulator connection logic
@@ -67,12 +67,12 @@ if (useEmulatorEnv) {
         }
       })();
     } catch (e: any) {
-      (console.error(
-        `${style.wrap('black', 'yellowbg', 'bold', '>> EMULATORS NOT DETECTED')}`+
-        `${style.wrap('yellow', '\n>> Run using: ')}`+
-        `${style.wrap('blue', 'bolditalic', 'firebase emulators:start')}`
-      ),
-        console.error(style.wrap('yellow', `>> Error details: ${e.message}`)));
+      console.error(
+        `${style.wrap('black', 'yellowbg', 'bold', '>> EMULATORS NOT DETECTED')}` +
+          `${style.wrap('yellow', '\n>> Run using: ')}` +
+          `${style.wrap('blue', 'bolditalic', 'firebase emulators:start')}` +
+          `${style.wrap('yellow', `>> Error details: ${e.message}`)}`,
+      );
     }
   })();
 } else {
