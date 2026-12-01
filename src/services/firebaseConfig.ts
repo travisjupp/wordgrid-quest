@@ -1,7 +1,12 @@
 import { getApp, getApps, initializeApp } from 'firebase/app';
 import { getAnalytics, isSupported } from 'firebase/analytics';
 import { browserLocalPersistence } from '@firebase/auth';
-import { getReactNativePersistence, initializeAuth, getAuth } from 'firebase/auth';
+import {
+  getReactNativePersistence,
+  initializeAuth,
+  getAuth,
+} from 'firebase/auth';
+import { style } from '@utils/styles';
 import ReactNativeAsyncStorage from '@react-native-async-storage/async-storage';
 import {
   connectFirestoreEmulator,
@@ -27,23 +32,47 @@ const app = appInitialized ? getApp() : initializeApp(firebaseConfig);
 const db = getFirestore();
 
 // Connect Emulators
-const useEmulator = process.env.EXPO_PUBLIC_USE_EMULATOR === 'true';
-if (useEmulator) {
-  console.log('---=== USING FIREBASE EMULATORS ===---');
-  const emulatorHost = Platform.OS === 'android' ? '10.0.2.2' : 'localhost';
+const useEmulatorEnv = process.env.EXPO_PUBLIC_USE_EMULATOR === 'true';
+const emulatorHost = Platform.OS === 'android' ? '10.0.2.2' : 'localhost';
 
-  connectFirestoreEmulator(db, emulatorHost, 8086);
-  console.log(`Connected to Firestore Emulator at ${emulatorHost}:8086`);
+if (useEmulatorEnv) {
   (async () => {
-    /* Test writing to emulator DB */
     try {
-      await setDoc(doc(db, 'cities', 'LA'), {
-        name: 'Los Angeles',
-        state: 'CA',
-        country: 'USA',
-      });
+      const res = await fetch(`http://${emulatorHost}:4400/emulators`);
+      if (!res.ok) {
+        throw new Error(`Hub responded with status: ${res.status}`);
+      }
+
+      const activeEmulators = await res.json();
+      console.log(
+        `\n${style.wrap('black', 'greenbg', 'bold', '>> USING FIREBASE EMULATORS')}`+
+        '\n>> Active Emulators: '+
+        `${style.wrap('blue', 'bolditalic', Object.keys(activeEmulators))}`
+      );
+
+      // Emulator connection logic
+      connectFirestoreEmulator(db, emulatorHost, 8086);
+      console.log(`>> Connected to Firestore Emulator at ${emulatorHost}:8086`);
+
+      (async () => {
+        /* Test writing to emulator DB */
+        try {
+          await setDoc(doc(db, 'cities', 'LA'), {
+            name: 'Los Angeles',
+            state: 'CA',
+            country: 'USA',
+          });
+        } catch (e: any) {
+          console.log('Error writing to Firestore emulator: ', e.message);
+        }
+      })();
     } catch (e: any) {
-      console.log('Error writing to Firestore emulator: ', e.message);
+      (console.error(
+        `${style.wrap('black', 'yellowbg', 'bold', '>> EMULATORS NOT DETECTED')}`+
+        `${style.wrap('yellow', '\n>> Run using: ')}`+
+        `${style.wrap('blue', 'bolditalic', 'firebase emulators:start')}`
+      ),
+        console.error(style.wrap('yellow', `>> Error details: ${e.message}`)));
     }
   })();
 } else {
