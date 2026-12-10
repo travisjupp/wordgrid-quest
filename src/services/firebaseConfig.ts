@@ -125,5 +125,5 @@ const auth = (() => {
   return initializeAuth(app, { persistence });
 })();
 
-export { auth };
+export { auth, db };
 export default app;
