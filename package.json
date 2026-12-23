@@ -10,6 +10,8 @@
     "web": "expo start --web",
     "test": "jest --watchAll --notify --notifyMode=always",
     "test:clean": "jest --no-cache --watchAll --notify --notifyMode=failure-change",
+    "emu": "firebase emulators:start",
+    "emu:test": "firebase emulators:start --project demo-wordgrid-quest",
     "lint": "expo lint",
     "release": "standard-version",
     "release:minor": "standard-version --release-as minor",
