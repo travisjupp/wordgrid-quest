@@ -26,17 +26,7 @@ describe(
   style.wrap('bolditalic', 'Firebase Auth Session Persistence Flow\n'),
   () => {
     beforeEach(async () => {
-      const TEST_BEFORE = [
-        '\n',
-        style.color(255, 0, 255),
-        '▷ ',
-        style.reset,
-        style.color(39),
-        expect.getState().currentTestName,
-        style.reset,
-        '\n',
-      ].join('');
-      process.stdout.write(TEST_BEFORE);
+      process.stdout.write(style.testStylesBefore(expect));
       // Start with a clean slate
       if (auth.currentUser) {
         await deleteUser(auth.currentUser).catch(() => {});
@@ -60,14 +50,7 @@ describe(
       }
 
       // Clear timers and switch back to real time to prevent leakages
-      const TEST_AFTER = [
-        '\n',
-        style.color(99),
-        style.hr.double,
-        style.reset,
-        '\n',
-      ].join('');
-      process.stdout.write(TEST_AFTER);
+      process.stdout.write(style.testStylesAfter());
     });
 
     it('Should route an authenticated user to /loadcat if a persistent session exists', async () => {

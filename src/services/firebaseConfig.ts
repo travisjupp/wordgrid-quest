@@ -1,14 +1,14 @@
 import { getApp, getApps, initializeApp } from 'firebase/app';
 import { getAnalytics, isSupported } from 'firebase/analytics';
-import { browserLocalPersistence } from '@firebase/auth';
-import { getReactNativePersistence, initializeAuth, getAuth } from 'firebase/auth';
-import ReactNativeAsyncStorage from '@react-native-async-storage/async-storage';
+import { browserLocalPersistence, inMemoryPersistence } from '@firebase/auth';
 import {
-  connectFirestoreEmulator,
-  doc,
-  getFirestore,
-  setDoc,
-} from 'firebase/firestore';
+  getReactNativePersistence,
+  initializeAuth,
+  getAuth,
+} from 'firebase/auth';
+import ReactNativeAsyncStorage from '@react-native-async-storage/async-storage';
+import { connectFirestoreEmulator, getFirestore } from 'firebase/firestore';
+import { logActiveEmulators } from '@utils/logEmu';
 import { Platform } from 'react-native';
 
 const firebaseConfig = {
@@ -27,68 +27,54 @@ const app = appInitialized ? getApp() : initializeApp(firebaseConfig);
 const db = getFirestore();
 
 // Connect Emulators
-const useEmulator = process.env.EXPO_PUBLIC_USE_EMULATOR === 'true';
-if (useEmulator) {
-  console.log('---=== USING FIREBASE EMULATORS ===---');
-  const emulatorHost = Platform.OS === 'android' ? '10.0.2.2' : 'localhost';
+const useEmulatorEnv = process.env.EXPO_PUBLIC_USE_EMULATOR === 'true';
+const emulatorHost = Platform.OS === 'android' ? '10.0.2.2' : 'localhost';
+const emulatorPort = 8086;
 
-  connectFirestoreEmulator(db, emulatorHost, 8086);
-  console.log(`Connected to Firestore Emulator at ${emulatorHost}:8086`);
-  (async () => {
-    /* Test writing to emulator DB */
-    try {
-      await setDoc(doc(db, 'cities', 'LA'), {
-        name: 'Los Angeles',
-        state: 'CA',
-        country: 'USA',
-      });
-    } catch (e: any) {
-      console.log('Error writing to Firestore emulator: ', e.message);
-    }
-  })();
-} else {
-  console.log('---=== NOT USING FIREBASE EMULATORS ===---');
-  (async () => {
-    /* Test writing to remote DB */
-    try {
-      await setDoc(doc(db, 'cities', 'Baltimore'), {
-        name: 'Baltimore',
-        state: 'MD',
-        country: 'USA',
-      });
-    } catch (e: any) {
-      console.log('Error writing to remote Firestore: ', e.message);
-    }
-  })();
+if (useEmulatorEnv && !(global as any)._firestoreEmulatorConnected) {
+  connectFirestoreEmulator(db, emulatorHost, emulatorPort);
+
+  // Avoid multiple connections
+  (global as any)._firestoreEmulatorConnected = true;
+
+  console.log(
+    `>> Connected to Firestore Emulator at ${emulatorHost}:${emulatorPort}`,
+  );
+  logActiveEmulators(emulatorHost);
+} else if (!useEmulatorEnv) {
+  console.log('>> NOT USING FIREBASE EMULATORS');
 }
 
 // EXPORT SERVICES
 // -- Initialize Analytics if supported in environment
-isSupported().then(supported => {
-  if (supported) {
-    // Firebase Analytics only works for Web when using
-    // Firebase JS SDK, for iOS/Android support use React Native Firebase:
-    // https://docs.expo.dev/guides/using-firebase/#using-react-native-firebase
-    console.log('Firebase Analytics supported, initializing..');
-    getAnalytics(app);
-  } else {
-    console.log('Firebase Analytics not supported in this environment');
-  }
-});
+if (process.env.NODE_ENV !== 'test') {
+  isSupported().then(supported => {
+    if (supported) {
+      console.log('>> Firebase Analytics supported, initializing..');
+      getAnalytics(app);
+    } else {
+      console.log('>> Firebase Analytics not supported in this environment');
+    }
+  });
+}
 
 // -- Initialize Auth
 const auth = (() => {
   // Setup persistence RN or Web platforms
-  const persistence =
-    Platform.OS === 'web' ?
-      browserLocalPersistence
-    : getReactNativePersistence(ReactNativeAsyncStorage);
+  let persistence;
+  if (process.env.NODE_ENV === 'test') {
+    persistence = inMemoryPersistence;
+  } else if (Platform.OS === 'web') {
+    persistence = browserLocalPersistence;
+  } else {
+    persistence = getReactNativePersistence(ReactNativeAsyncStorage);
+  }
 
   if (appInitialized) {
     try {
       return getAuth(app); /* Get existing instance */
     } catch (e) {
-      console.log('Error getting existing auth instance: ', e);
+      console.log('>> Error getting existing auth instance: ', e);
       return initializeAuth(app, { persistence });
     }
   }
@@ -96,5 +82,5 @@ const auth = (() => {
   return initializeAuth(app, { persistence });
 })();
 
-export { auth };
+export { auth, db };
 export default app;
